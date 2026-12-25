@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Eye } from "lucide-react";
-import api from "../services/api";
+import api from "../Services/api";
 
 function RecentPatients() {
 

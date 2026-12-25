@@ -1,17 +1,20 @@
-from fastapi import APIRouter
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+
+from app.database import get_db
+from app.models.doctor import Doctor
+from app.schemas.doctor import DoctorCreate, DoctorResponse
+
 
 router = APIRouter(
     prefix="/doctors",
     tags=["Doctors"]
 )
-from sqlalchemy.ext.asyncio import AsyncSession
-from fastapi import Depends, status
 
-from app.database import get_db
-from app.models.doctor import Doctor
-from app.schemas.doctor import DoctorCreate, DoctorResponse
-from sqlalchemy import select
-from fastapi import HTTPException
+
+# CREATE DOCTOR
 @router.post(
     "/",
     response_model=DoctorResponse,
@@ -26,11 +29,12 @@ async def create_doctor(
     db.add(new_doctor)
 
     await db.commit()
-
     await db.refresh(new_doctor)
 
     return new_doctor
 
+
+# GET ALL DOCTORS
 @router.get("/", response_model=list[DoctorResponse])
 async def get_all_doctors(
     db: AsyncSession = Depends(get_db)
@@ -40,16 +44,9 @@ async def get_all_doctors(
     doctors = result.scalars().all()
 
     return doctors
-@router.get("/", response_model=list[DoctorResponse])
-async def get_all_doctors(
-    db: AsyncSession = Depends(get_db)
-):
-    result = await db.execute(select(Doctor))
 
-    doctors = result.scalars().all()
 
-    return doctors
-
+# GET DOCTOR BY ID
 @router.get("/{doctor_id}", response_model=DoctorResponse)
 async def get_doctor(
     doctor_id: int,
@@ -69,6 +66,8 @@ async def get_doctor(
 
     return doctor
 
+
+# UPDATE DOCTOR
 @router.put("/{doctor_id}", response_model=DoctorResponse)
 async def update_doctor(
     doctor_id: int,
@@ -89,7 +88,18 @@ async def update_doctor(
 
     doctor.name = updated_doctor.name
     doctor.specialization = updated_doctor.specialization
-    doctor.qualif
+    doctor.qualification = updated_doctor.qualification
+    doctor.experience = updated_doctor.experience
+    doctor.phone = updated_doctor.phone
+    doctor.email = updated_doctor.email
+
+    await db.commit()
+    await db.refresh(doctor)
+
+    return doctor
+
+
+# DELETE DOCTOR
 @router.delete("/{doctor_id}")
 async def delete_doctor(
     doctor_id: int,

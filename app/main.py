@@ -1,12 +1,18 @@
 
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
-from app.models import patient, doctor
-from app.routers import patients, doctors
-from app.database import engine, Base
-from app.models.patient import Patient
 from fastapi.middleware.cors import CORSMiddleware
-# from app.routers import patients
+
+from app.database import engine, Base
+
+# Import all models
+from app.models import patient, doctor, appointment
+
+# Import all routers
+from app.routers import patients, doctors, appointments
+from app.routers import patients, doctors, appointments, auth
+from app.routers import auth
 
 
 @asynccontextmanager
@@ -27,15 +33,8 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-app.include_router(patients.router)
 
-
-@app.get("/")
-async def home():
-    return {
-        "message": "Welcome to Hospital Management System",
-        "status": "Running Successfully"
-    }
+# CORS Configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -47,5 +46,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+# Register Routers
 app.include_router(patients.router)
 app.include_router(doctors.router)
+app.include_router(appointments.router)
+app.include_router(auth.router)
+app.include_router(appointments.router)
+
+@app.get("/")
+async def home():
+    return {
+        "message": "Welcome to Hospital Management System",
+        "status": "Running Successfully"
+    }
